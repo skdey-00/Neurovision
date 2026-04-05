@@ -1,0 +1,13 @@
+OLED Display 1:
+OLED Pin -> ESP32 Pin 
+VCC -> 3.3V
+GND -> GND
+SCL -> GPIO 22
+SDA -> GPIO 21
+
+OLED Display 2:
+OLED Pin -> ESP32 Pin 
+VCC -> 3.3V
+GND -> GND
+SCL -> GPIO 4
+SDA -> GPIO 2
