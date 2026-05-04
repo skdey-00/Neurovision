@@ -1,0 +1,20 @@
+- 2x OLED 1.3'' Blue 4P
+- ESP32
+
+
+What the project is supposed to:
+An OLED display is kept over each eyes displaying 2 separate images which will be drawn on a site (which is run locally on the ESP32) and each of the display's brightness/intensity can be individually controlled using scrollers which are also present on the site
+
+OLED 1 (address 0x3C — no modification needed)
+OLED 1 PinConnect to ESP32
+GND -> GND
+VCC -> 3.3V
+SCL -> GPIO 22
+SDA -> GPIO 21
+
+OLED 2 (address 0x3D — bridge the ADDR pad on the back first)
+OLED 2 PinConnect to ESP32
+GND -> GND
+VCC -> 3.3V
+SCL -> GPIO 22
+SDA -> GPIO 21

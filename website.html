@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroSight - Dual Display Controller</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #eee;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+            font-size: 0.9rem;
+        }
+
+        .displays-container {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .display-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            min-width: 350px;
+        }
+
+        .display-panel h2 {
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .display-panel.left h2 {
+            color: #00d4ff;
+        }
+
+        .display-panel.right h2 {
+            color: #7b2cbf;
+        }
+
+        .canvas-wrapper {
+            background: #000;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        canvas {
+            border: 1px solid #333;
+            cursor: crosshair;
+            background: #000;
+            display: block;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-group label {
+            min-width: 100px;
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00d4ff, #7b2cbf);
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00d4ff, #7b2cbf);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .brightness-value {
+            min-width: 40px;
+            text-align: right;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-send {
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: #000;
+        }
+
+        .btn-send:hover {
+            background: linear-gradient(135deg, #33ddff, #00aadd);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.4);
+        }
+
+        .btn-clear {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-clear:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-send-both {
+            background: linear-gradient(135deg, #7b2cbf, #9d4edd);
+            color: #fff;
+        }
+
+        .btn-send-both:hover {
+            background: linear-gradient(135deg, #8b3dcf, #ad5eed);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(123, 44, 191, 0.4);
+        }
+
+        .global-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .global-actions button {
+            padding: 15px 40px;
+            font-size: 1rem;
+        }
+
+        .status {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid rgba(0, 255, 0, 0.3);
+            color: #0f0;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .status.show {
+            opacity: 1;
+        }
+
+        .status.error {
+            background: rgba(255, 0, 0, 0.1);
+            border-color: rgba(255, 0, 0, 0.3);
+            color: #f55;
+        }
+
+        .drawing-tools {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        .tool-btn {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .tool-btn.active {
+            background: #00d4ff;
+            color: #000;
+        }
+
+        .demo-mode {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: rgba(255, 200, 0, 0.1);
+            border: 1px solid rgba(255, 200, 0, 0.3);
+            border-radius: 8px;
+            color: #fc0;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 800px) {
+            .displays-container {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .display-panel {
+                min-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>👁️ NeuroSight</h1>
+        <p class="subtitle">Dual OLED Display Controller - Draw on each canvas and send to displays</p>
+        <div class="demo-mode">
+            ⚠️ Demo Mode: Connect to ESP32 (NeuroSight AP) at http://192.168.4.1 for full functionality
+        </div>
+
+        <div class="displays-container">
+            <!-- Left Display (OLED 1) -->
+            <div class="display-panel left">
+                <h2>◀️ Left Eye (Display 1)</h2>
+                <div class="drawing-tools">
+                    <button class="tool-btn active" onclick="setTool(1, 'draw')">✏️ Draw</button>
+                    <button class="tool-btn" onclick="setTool(1, 'erase')">🧹 Erase</button>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="canvas1" width="128" height="64"></canvas>
+                </div>
+                <div class="controls">
+                    <div class="control-group">
+                        <label>Brightness:</label>
+                        <input type="range" id="brightness1" min="0" max="255" value="128" oninput="updateBrightness(1, this.value)">
+                        <span class="brightness-value" id="brightness1-val">128</span>
+                    </div>
+                    <div class="buttons">
+                        <button class="btn-send" onclick="sendToDisplay(1)">📤 Send to Display</button>
+                        <button class="btn-clear" onclick="clearCanvas(1)">🗑️ Clear</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Display (OLED 2) -->
+            <div class="display-panel right">
+                <h2>▶️ Right Eye (Display 2)</h2>
+                <div class="drawing-tools">
+                    <button class="tool-btn active" onclick="setTool(2, 'draw')">✏️ Draw</button>
+                    <button class="tool-btn" onclick="setTool(2, 'erase')">🧹 Erase</button>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="canvas2" width="128" height="64"></canvas>
+                </div>
+                <div class="controls">
+                    <div class="control-group">
+                        <label>Brightness:</label>
+                        <input type="range" id="brightness2" min="0" max="255" value="128" oninput="updateBrightness(2, this.value)">
+                        <span class="brightness-value" id="brightness2-val">128</span>
+                    </div>
+                    <div class="buttons">
+                        <button class="btn-send" onclick="sendToDisplay(2)">📤 Send to Display</button>
+                        <button class="btn-clear" onclick="clearCanvas(2)">🗑️ Clear</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="global-actions">
+            <button class="btn-send-both" onclick="sendBothDisplays()">📤 Send Both to Displays</button>
+            <button class="btn-clear" onclick="clearBoth()">🗑️ Clear Both</button>
+        </div>
+
+        <div id="status" class="status"></div>
+    </div>
+
+    <script>
+        // API endpoint - change this when running on ESP32
+        const API_BASE = window.location.hostname === '192.168.4.1' ? '' : 'http://192.168.4.1';
+
+        // Canvas and drawing state
+        const canvases = {
+            1: { canvas: null, ctx: null, drawing: false, tool: 'draw', lastX: 0, lastY: 0 },
+            2: { canvas: null, ctx: null, drawing: false, tool: 'draw', lastX: 0, lastY: 0 }
+        };
+
+        // Initialize canvases
+        function initCanvases() {
+            for (let i = 1; i <= 2; i++) {
+                const canvas = document.getElementById(`canvas${i}`);
+                const ctx = canvas.getContext('2d');
+
+                canvases[i].canvas = canvas;
+                canvases[i].ctx = ctx;
+
+                // Fill with black
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Set up drawing events
+                setupDrawingEvents(i);
+            }
+        }
+
+        // Setup mouse/touch events for drawing
+        function setupDrawingEvents(displayNum) {
+            const canvas = canvases[displayNum].canvas;
+            const state = canvases[displayNum];
+
+            // Mouse events
+            canvas.addEventListener('mousedown', (e) => startDrawing(displayNum, e));
+            canvas.addEventListener('mousemove', (e) => draw(displayNum, e));
+            canvas.addEventListener('mouseup', () => stopDrawing(displayNum));
+            canvas.addEventListener('mouseout', () => stopDrawing(displayNum));
+
+            // Touch events
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                const rect = canvas.getBoundingClientRect();
+                const mouseEvent = new MouseEvent('mousedown', {
+                    clientX: touch.clientX,
+                    clientY: touch.clientY
+                });
+                startDrawing(displayNum, mouseEvent);
+            });
+
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                const mouseEvent = new MouseEvent('mousemove', {
+                    clientX: touch.clientX,
+                    clientY: touch.clientY
+                });
+                draw(displayNum, mouseEvent);
+            });
+
+            canvas.addEventListener('touchend', () => stopDrawing(displayNum));
+        }
+
+        function getCanvasCoords(displayNum, e) {
+            const canvas = canvases[displayNum].canvas;
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            return {
+                x: (e.clientX - rect.left) * scaleX,
+                y: (e.clientY - rect.top) * scaleY
+            };
+        }
+
+        function startDrawing(displayNum, e) {
+            const state = canvases[displayNum];
+            const coords = getCanvasCoords(displayNum, e);
+
+            state.drawing = true;
+            state.lastX = coords.x;
+            state.lastY = coords.y;
+
+            // Draw a single dot if just clicking
+            const ctx = state.ctx;
+            ctx.fillStyle = state.tool === 'draw' ? '#FFFFFF' : '#000000';
+            ctx.beginPath();
+            ctx.arc(coords.x, coords.y, state.tool === 'draw' ? 1.5 : 4, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function draw(displayNum, e) {
+            const state = canvases[displayNum];
+            if (!state.drawing) return;
+
+            const coords = getCanvasCoords(displayNum, e);
+            const ctx = state.ctx;
+
+            ctx.beginPath();
+            ctx.moveTo(state.lastX, state.lastY);
+            ctx.lineTo(coords.x, coords.y);
+            ctx.strokeStyle = state.tool === 'draw' ? '#FFFFFF' : '#000000';
+            ctx.lineWidth = state.tool === 'draw' ? 2 : 8;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            state.lastX = coords.x;
+            state.lastY = coords.y;
+        }
+
+        function stopDrawing(displayNum) {
+            canvases[displayNum].drawing = false;
+        }
+
+        function setTool(displayNum, tool) {
+            canvases[displayNum].tool = tool;
+
+            // Update button states
+            const panel = document.querySelector(`.display-panel.${displayNum === 1 ? 'left' : 'right'}`);
+            const buttons = panel.querySelectorAll('.tool-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            if (tool === 'draw') {
+                buttons[0].classList.add('active');
+            } else {
+                buttons[1].classList.add('active');
+            }
+        }
+
+        function clearCanvas(displayNum) {
+            const canvas = canvases[displayNum].canvas;
+            const ctx = canvases[displayNum].ctx;
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            showStatus(`Display ${displayNum} canvas cleared`);
+        }
+
+        function clearBoth() {
+            clearCanvas(1);
+            clearCanvas(2);
+            showStatus('Both canvases cleared');
+        }
+
+        function updateBrightness(displayNum, value) {
+            document.getElementById(`brightness${displayNum}-val`).textContent = value;
+        }
+
+        function canvasToMonochrome(canvas) {
+            const ctx = canvas.getContext('2d');
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const pixels = imageData.data;
+
+            // Convert to monochrome bitmap (1 bit per pixel)
+            const bytes = [];
+            for (let y = 0; y < canvas.height; y++) {
+                for (let x = 0; x < canvas.width; x += 8) {
+                    let byte = 0;
+                    for (let bit = 0; bit < 8; bit++) {
+                        if (x + bit < canvas.width) {
+                            const i = ((y * canvas.width) + (x + bit)) * 4;
+                            // If pixel is bright, set the bit
+                            const brightness = (pixels[i] + pixels[i + 1] + pixels[i + 2]) / 3;
+                            if (brightness > 128) {
+                                byte |= (1 << (7 - bit));
+                            }
+                        }
+                    }
+                    bytes.push(byte);
+                }
+            }
+
+            return bytes;
+        }
+
+        function sendToDisplay(displayNum) {
+            const canvas = document.getElementById(`canvas${displayNum}`);
+            const brightness = document.getElementById(`brightness${displayNum}`).value;
+            const bitmapData = canvasToMonochrome(canvas);
+
+            // Convert to base64
+            const binaryString = String.fromCharCode.apply(null, bitmapData);
+            const base64Data = btoa(binaryString);
+
+            const payload = {
+                display: displayNum,
+                brightness: parseInt(brightness),
+                data: base64Data
+            };
+
+            const url = API_BASE + '/update';
+
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showStatus(`✅ Display ${displayNum} updated successfully!`);
+                } else {
+                    showStatus(`❌ Error: ${data.error}`, true);
+                }
+            })
+            .catch(error => {
+                showStatus(`❌ Connection error - Make sure you're connected to ESP32 at ${url}`, true);
+            });
+        }
+
+        function sendBothDisplays() {
+            sendToDisplay(1);
+            setTimeout(() => sendToDisplay(2), 100);
+        }
+
+        function showStatus(message, isError = false) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = 'status show' + (isError ? ' error' : '');
+
+            setTimeout(() => {
+                status.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', initCanvases);
+    </script>
+</body>
+</html>
